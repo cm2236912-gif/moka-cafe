@@ -1,13 +1,17 @@
 FROM php:8.2-apache
 
-# Instalar extensiones requeridas por CodeIgniter 4 (intl, mysqli, pdo_mysql, mbstring, zip)
+# Instalar extensiones requeridas por CodeIgniter 4 y FPDF (intl, mysqli, pdo_mysql, mbstring, zip, gd)
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libicu-dev \
     libzip-dev \
     libonig-dev \
-    && docker-php-ext-install -j$(nproc) intl mysqli pdo_mysql mbstring zip \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) intl mysqli pdo_mysql mbstring zip gd \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
