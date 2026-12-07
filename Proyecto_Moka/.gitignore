@@ -1,0 +1,21 @@
+# Vue y Node
+frontend/node_modules/
+frontend/dist/
+
+# CodeIgniter
+backend/vendor/
+backend/writable/cache/*
+backend/writable/logs/*
+backend/writable/session/*
+backend/writable/uploads/*
+
+# Archivos privados
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Archivos temporales
+*.log
+.DS_Store
+Thumbs.db

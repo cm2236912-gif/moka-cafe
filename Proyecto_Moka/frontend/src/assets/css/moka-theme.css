@@ -1,0 +1,105 @@
+:root {
+  --moka-espresso: #2c1810;
+  --moka-dark: #3c2415;
+  --moka-brown: #6f4e37;
+  --moka-caramel: #c89d66;
+  --moka-gold: #d4a359;
+  --moka-cream: #faf6f0;
+  --moka-beige: #f2e9dc;
+  --moka-surface: #ffffff;
+  --moka-text: #2b211c;
+  --moka-muted: #7a685d;
+  --moka-success: #2a7a53;
+  --moka-warning: #d9822b;
+  --moka-danger: #c0392b;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--moka-cream);
+  color: var(--moka-text);
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3, .font-serif-moka {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.bg-moka-dark {
+  background: linear-gradient(135deg, var(--moka-espresso) 0%, var(--moka-dark) 100%);
+  color: #fff;
+}
+
+.bg-moka-beige {
+  background-color: var(--moka-beige);
+}
+
+.text-moka-brown {
+  color: var(--moka-brown);
+}
+
+.text-moka-caramel {
+  color: var(--moka-caramel);
+}
+
+.btn-moka {
+  background-color: var(--moka-brown);
+  border-color: var(--moka-brown);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.6rem;
+  transition: all 0.2s ease;
+}
+
+.btn-moka:hover, .btn-moka:focus {
+  background-color: var(--moka-dark);
+  border-color: var(--moka-dark);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-moka-outline {
+  border: 1.5px solid var(--moka-brown);
+  color: var(--moka-brown);
+  background-color: transparent;
+  font-weight: 600;
+  border-radius: 0.6rem;
+}
+
+.btn-moka-outline:hover {
+  background-color: var(--moka-brown);
+  color: #ffffff;
+}
+
+.card-moka {
+  background-color: var(--moka-surface);
+  border: 1px solid rgba(111, 78, 55, 0.14);
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(44, 24, 16, 0.06);
+}
+
+.badge-moka {
+  background-color: var(--moka-beige);
+  color: var(--moka-dark);
+  border: 1px solid rgba(111, 78, 55, 0.2);
+  font-weight: 600;
+}
+
+/* Impresión limpia: si se usa Ctrl+P en la vista de pagos, solo imprime el comprobante */
+@media print {
+  aside,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+}
