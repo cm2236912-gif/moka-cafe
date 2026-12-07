@@ -11,6 +11,11 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'Home::index');
 
 $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($routes) {
+    // Permitir solicitudes preflight CORS (OPTIONS) en cualquier endpoint /api/*
+    $routes->options('(:any)', static function () {
+        return service('response')->setStatusCode(204)->setBody('');
+    });
+
     // Diagnóstico de arquitectura MVC y estado de los 18 Modelos
     $routes->get('status', 'StatusController::index');
 

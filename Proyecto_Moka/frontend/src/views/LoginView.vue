@@ -291,7 +291,7 @@ async function enviarLogin() {
     })
 
     if (res.success && res.data?.usuario) {
-      authStore.establecerSesion(res.data.usuario)
+      authStore.establecerSesion(res.data.usuario, res.data?.token || '')
 
       await Swal.fire({
         icon: 'success',

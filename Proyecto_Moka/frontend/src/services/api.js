@@ -3,11 +3,50 @@
  * Conecta los componentes de Vue.js 3 con los controladores MVC de CodeIgniter 4.
  */
 
+const AUTH_TOKEN_KEY = 'moka_auth_token'
+
+export const getAuthToken = () => {
+  if (typeof window === 'undefined') return ''
+  try {
+    return window.sessionStorage.getItem(AUTH_TOKEN_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+export const setAuthToken = (token) => {
+  if (typeof window === 'undefined') return
+  try {
+    if (token) {
+      window.sessionStorage.setItem(AUTH_TOKEN_KEY, token)
+    } else {
+      window.sessionStorage.removeItem(AUTH_TOKEN_KEY)
+    }
+  } catch {
+    // Ignorar si sessionStorage no está disponible
+  }
+}
+
+export const clearAuthToken = () => {
+  setAuthToken('')
+}
+
 export const getBaseUrl = () => {
+  const envUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
+  if (envUrl) {
+    return envUrl
+  }
   if (typeof window !== 'undefined' && window.MOKA_BASE_URL) {
-    return window.MOKA_BASE_URL
+    return String(window.MOKA_BASE_URL).trim().replace(/\/+$/, '')
   }
   return ''
+}
+
+function anexarTokenAUrl(url) {
+  const token = getAuthToken()
+  if (!token) return url
+  const separador = url.includes('?') ? '&' : '?'
+  return `${url}${separador}token=${encodeURIComponent(token)}`
 }
 
 export async function apiRequest(endpoint, options = {}) {
@@ -18,6 +57,11 @@ export async function apiRequest(endpoint, options = {}) {
   const headers = {
     Accept: 'application/json',
     ...(options.headers || {})
+  }
+
+  const token = getAuthToken()
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`
   }
 
   // Si el cuerpo no es FormData, enviamos JSON estándar
@@ -114,7 +158,9 @@ export const pagosService = {
   listar: () => api.get('/api/pagos'),
   guardar: (datos) => api.post('/api/pagos', datos),
   urlComprobantePdf: (idPago, recibido = '') =>
-    `${getBaseUrl()}/api/pagos/${idPago}/comprobante-pdf${recibido !== '' ? '?recibido=' + encodeURIComponent(recibido) : ''}`
+    anexarTokenAUrl(
+      `${getBaseUrl()}/api/pagos/${idPago}/comprobante-pdf${recibido !== '' ? '?recibido=' + encodeURIComponent(recibido) : ''}`
+    )
 }
 
 export const mesasService = {
@@ -161,7 +207,11 @@ export const reportesService = {
   topProductos: (fechaInicio = '', fechaFin = '') =>
     api.get(`/api/reportes/top-productos?fecha_inicio=${encodeURIComponent(fechaInicio)}&fecha_fin=${encodeURIComponent(fechaFin)}`),
   urlExportarPdf: (fechaInicio = '', fechaFin = '') =>
-    `${getBaseUrl()}/api/reportes/exportar-pdf?fecha_inicio=${encodeURIComponent(fechaInicio)}&fecha_fin=${encodeURIComponent(fechaFin)}`,
+    anexarTokenAUrl(
+      `${getBaseUrl()}/api/reportes/exportar-pdf?fecha_inicio=${encodeURIComponent(fechaInicio)}&fecha_fin=${encodeURIComponent(fechaFin)}`
+    ),
   urlExportarExcel: (fechaInicio = '', fechaFin = '') =>
-    `${getBaseUrl()}/api/reportes/exportar-excel?fecha_inicio=${encodeURIComponent(fechaInicio)}&fecha_fin=${encodeURIComponent(fechaFin)}`
+    anexarTokenAUrl(
+      `${getBaseUrl()}/api/reportes/exportar-excel?fecha_inicio=${encodeURIComponent(fechaInicio)}&fecha_fin=${encodeURIComponent(fechaFin)}`
+    )
 }

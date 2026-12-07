@@ -2,13 +2,14 @@
 
 namespace App\Filters;
 
+use App\Libraries\AuthToken;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /**
  * Filtro de Autenticación y Control de Acceso Basado en Roles.
- * - Verifica que exista sesión activa.
+ * - Verifica sesión activa (cookie de sesión PHP o token Bearer firmado para despliegue separado).
  * - Cierra automáticamente la sesión tras 30 minutos (1800 s) de inactividad.
  * - Valida que el rol del usuario tenga permiso para la ruta solicitada.
  */
@@ -18,8 +19,23 @@ class AuthRoleFilter implements FilterInterface
 
     public function before(RequestInterface $request, $arguments = null)
     {
+        if (strtoupper($request->getMethod()) === 'OPTIONS') {
+            return null;
+        }
+
         $session = session();
         $response = service('response');
+        $autenticadoPorToken = false;
+
+        // Si no hay cookie de sesión (ej. Vercel -> Railway sin cookies de terceros), validar Bearer Token
+        if (! $session->get('autenticado')) {
+            $token = AuthToken::extraerDeRequest($request);
+            $datosToken = AuthToken::verificar($token);
+            if ($datosToken) {
+                $session->set($datosToken);
+                $autenticadoPorToken = true;
+            }
+        }
 
         if (! $session->get('autenticado')) {
             return $response->setStatusCode(401)->setJSON([
@@ -29,11 +45,11 @@ class AuthRoleFilter implements FilterInterface
             ]);
         }
 
-        // RN-07: Verificar tiempo de inactividad (30 minutos)
+        // Verificar tiempo de inactividad (30 minutos) en sesiones basadas en cookie
         $ultimaActividad = (int) $session->get('ultima_actividad');
         $ahora = time();
 
-        if ($ultimaActividad > 0 && ($ahora - $ultimaActividad) > self::TIMEOUT_INACTIVIDAD) {
+        if (! $autenticadoPorToken && $ultimaActividad > 0 && ($ahora - $ultimaActividad) > self::TIMEOUT_INACTIVIDAD) {
             $session->destroy();
             return $response->setStatusCode(401)->setJSON([
                 'success' => false,
@@ -45,7 +61,7 @@ class AuthRoleFilter implements FilterInterface
         // Actualizar marca de tiempo de actividad
         $session->set('ultima_actividad', $ahora);
 
-        // RN-04: Si la ruta especifica roles permitidos, comprobar que el usuario tenga uno de ellos
+        // Si la ruta especifica roles permitidos, comprobar que el usuario tenga uno de ellos
         if (! empty($arguments) && is_array($arguments)) {
             $rolActual = (string) $session->get('rol');
             if (! in_array($rolActual, $arguments, true)) {

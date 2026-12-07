@@ -2,6 +2,7 @@
 
 namespace App\Controllers\Api;
 
+use App\Libraries\AuthToken;
 use App\Models\ClienteModel;
 use App\Models\UsuarioModel;
 use Config\Database;
@@ -126,6 +127,7 @@ class AuthController extends ApiBaseController
         ];
 
         session()->set($datosSesion);
+        $token = AuthToken::generar($datosSesion);
 
         $rutaInicial = ($usuario['nombre_rol'] === 'Cliente') ? '/menu' : '/dashboard';
 
@@ -133,6 +135,7 @@ class AuthController extends ApiBaseController
             "¡Bienvenido(a) a Moka Café, {$usuario['nombre']}!",
             [
                 'usuario'                    => $datosSesion,
+                'token'                      => $token,
                 'redirect'                   => $rutaInicial,
                 'recomendar_cambio_password' => $recomendarCambioPassword,
             ]
@@ -252,14 +255,25 @@ class AuthController extends ApiBaseController
     public function sesion()
     {
         $session = session();
+        $autenticadoPorToken = false;
+
+        if (! $session->get('autenticado')) {
+            $token = AuthToken::extraerDeRequest($this->request);
+            $datosToken = AuthToken::verificar($token);
+            if ($datosToken) {
+                $session->set($datosToken);
+                $autenticadoPorToken = true;
+            }
+        }
+
         if (! $session->get('autenticado')) {
             return $this->respondSuccess('Sin sesión activa.', ['usuario' => null]);
         }
 
-        // RN-07: Comprobar expiración por inactividad de 30 minutos (1800 s)
+        // Comprobar expiración por inactividad de 30 minutos (1800 s) en sesión por cookie
         $ultimaActividad = (int) $session->get('ultima_actividad');
         $ahora = time();
-        if ($ultimaActividad > 0 && ($ahora - $ultimaActividad) > 1800) {
+        if (! $autenticadoPorToken && $ultimaActividad > 0 && ($ahora - $ultimaActividad) > 1800) {
             $session->destroy();
             return $this->respondError(
                 'La sesión se cerró automáticamente tras 30 minutos de inactividad.',
@@ -269,9 +283,11 @@ class AuthController extends ApiBaseController
         }
 
         $session->set('ultima_actividad', $ahora);
+        $usuario = $this->getUsuarioSesion();
 
         return $this->respondSuccess('Sesión activa.', [
-            'usuario' => $this->getUsuarioSesion(),
+            'usuario' => $usuario,
+            'token'   => $usuario ? AuthToken::generar($usuario) : '',
         ]);
     }
 }

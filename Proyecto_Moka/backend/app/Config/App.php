@@ -46,8 +46,21 @@ class App extends BaseConfig
     {
         parent::__construct();
 
+        date_default_timezone_set($this->appTimezone);
+
+        $envBaseUrl = trim((string) (getenv('APP_BASE_URL') ?: ($_ENV['APP_BASE_URL'] ?? '')));
+        if ($envBaseUrl !== '') {
+            $this->baseURL = rtrim($envBaseUrl, '/') . '/';
+            return;
+        }
+
         if (isset($_SERVER['HTTP_HOST'])) {
-            $scheme = (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+            $isHttps = $forwardedProto === 'https'
+                || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+
+            $scheme = $isHttps ? 'https' : 'http';
             $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
             $scriptDir = rtrim($scriptDir, '/');
             $this->baseURL = $scheme . '://' . $_SERVER['HTTP_HOST'] . ($scriptDir ? $scriptDir . '/' : '/');
@@ -145,7 +158,7 @@ class App extends BaseConfig
      * @see https://www.php.net/manual/en/timezones.php for list of timezones
      *      supported by PHP.
      */
-    public string $appTimezone = 'UTC';
+    public string $appTimezone = 'America/Mexico_City';
 
     /**
      * --------------------------------------------------------------------------

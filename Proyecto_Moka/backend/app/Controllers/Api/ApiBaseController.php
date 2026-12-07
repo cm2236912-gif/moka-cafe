@@ -3,6 +3,7 @@
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
+use App\Libraries\AuthToken;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /**
@@ -73,7 +74,13 @@ class ApiBaseController extends BaseController
     {
         $session = session();
         if (! $session->get('autenticado')) {
-            return null;
+            $token = AuthToken::extraerDeRequest($this->request);
+            $datosToken = AuthToken::verificar($token);
+            if ($datosToken) {
+                $session->set($datosToken);
+            } else {
+                return null;
+            }
         }
 
         return [

@@ -104,4 +104,23 @@ class Cookie extends BaseConfig
      * @see https://tools.ietf.org/html/rfc2616#section-2.2
      */
     public bool $raw = false;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+        $isHttps = $forwardedProto === 'https'
+            || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
+        $envSameSite = trim((string) (getenv('COOKIE_SAMESITE') ?: ($_ENV['COOKIE_SAMESITE'] ?? '')));
+        if ($envSameSite !== '') {
+            $this->samesite = $envSameSite;
+            $this->secure = $isHttps || strcasecmp($envSameSite, 'None') === 0;
+        } elseif ($isHttps) {
+            // En despliegue separado HTTPS (Vercel -> Railway) se requiere SameSite=None; Secure
+            $this->samesite = 'None';
+            $this->secure = true;
+        }
+    }
 }

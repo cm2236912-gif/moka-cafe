@@ -100,6 +100,50 @@ class Database extends Config
     {
         parent::__construct();
 
+        // Soporte automático para variables de entorno de Railway MySQL o hosting en la nube
+        $mysqlUrl = getenv('MYSQL_URL') ?: getenv('DATABASE_URL') ?: ($_ENV['MYSQL_URL'] ?? $_ENV['DATABASE_URL'] ?? '');
+        $host     = getenv('MYSQLHOST') ?: getenv('DB_HOST') ?: ($_ENV['MYSQLHOST'] ?? $_ENV['DB_HOST'] ?? '');
+        $user     = getenv('MYSQLUSER') ?: getenv('DB_USERNAME') ?: ($_ENV['MYSQLUSER'] ?? $_ENV['DB_USERNAME'] ?? '');
+        $pass     = getenv('MYSQLPASSWORD');
+        if ($pass === false) {
+            $pass = getenv('DB_PASSWORD');
+        }
+        if ($pass === false) {
+            $pass = $_ENV['MYSQLPASSWORD'] ?? $_ENV['DB_PASSWORD'] ?? null;
+        }
+        $dbName   = getenv('MYSQLDATABASE') ?: getenv('DB_DATABASE') ?: ($_ENV['MYSQLDATABASE'] ?? $_ENV['DB_DATABASE'] ?? '');
+        $port     = getenv('MYSQLPORT') ?: getenv('DB_PORT') ?: ($_ENV['MYSQLPORT'] ?? $_ENV['DB_PORT'] ?? '');
+
+        if ($host === '' && is_string($mysqlUrl) && $mysqlUrl !== '') {
+            $parts = parse_url($mysqlUrl);
+            if (is_array($parts)) {
+                $host   = $parts['host'] ?? '';
+                $user   = $parts['user'] ?? '';
+                $pass   = $parts['pass'] ?? '';
+                $dbName = ltrim((string) ($parts['path'] ?? ''), '/');
+                $port   = (string) ($parts['port'] ?? '3306');
+            }
+        }
+
+        if ($host !== '') {
+            $this->default['hostname'] = (string) $host;
+            if ($user !== '') {
+                $this->default['username'] = (string) $user;
+            }
+            if ($pass !== null) {
+                $this->default['password'] = (string) $pass;
+            }
+            if ($dbName !== '') {
+                $this->default['database'] = (string) $dbName;
+            }
+            if ($port !== '') {
+                $this->default['port'] = (int) $port;
+            }
+            // En la nube deshabilitamos los failovers locales de XAMPP
+            $this->default['failover'] = [];
+            $this->default['DBDebug']  = (ENVIRONMENT !== 'production');
+        }
+
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.

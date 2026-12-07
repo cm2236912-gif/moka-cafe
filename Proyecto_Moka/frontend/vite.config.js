@@ -2,8 +2,10 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
 
+const esDespliegueVercel = Boolean(process.env.VERCEL || process.env.BUILD_TARGET === 'vercel')
+
 export default defineConfig({
-  base: './',
+  base: esDespliegueVercel ? '/' : './',
   plugins: [vue()],
   resolve: {
     alias: {
@@ -24,7 +26,7 @@ export default defineConfig({
     }
   },
   build: {
-    outDir: '../backend/public/assets',
+    outDir: esDespliegueVercel ? 'dist' : '../backend/public/assets',
     emptyOutDir: true,
     cssCodeSplit: false,
     rollupOptions: {
