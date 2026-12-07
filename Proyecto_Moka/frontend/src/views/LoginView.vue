@@ -17,27 +17,17 @@
                 Plataforma web para la administración de pedidos, menú, mesas, reservaciones, inventario y ventas.
               </p>
 
-              <!-- Acceso rápido para probar los 5 roles -->
+              <!-- Información destacada de Moka Café -->
               <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(200, 157, 102, 0.25);">
                 <div class="small fw-bold text-moka-caramel mb-2">
-                  <i class="bi bi-key-fill me-1"></i>Accesos Rápidos por Rol:
+                  <i class="bi bi-cup-hot-fill me-1"></i>Servicios de la Plataforma
                 </div>
-                <p class="small text-white-50 mb-2" style="font-size: 0.78rem;">
-                  Selecciona un perfil para autocompletar sus credenciales:
-                </p>
-                <div class="d-grid gap-1">
-                  <button
-                    v-for="cuenta in cuentasDemo"
-                    :key="cuenta.rol"
-                    type="button"
-                    class="btn btn-sm text-start d-flex justify-content-between align-items-center py-1 px-2"
-                    style="background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.12);"
-                    @click="seleccionarCuentaDemo(cuenta)"
-                  >
-                    <span class="small"><i :class="['bi', cuenta.icono, 'me-2 text-moka-caramel']"></i>{{ cuenta.rol }}</span>
-                    <span class="badge bg-dark text-moka-caramel" style="font-size: 0.7rem;">{{ cuenta.correo }}</span>
-                  </button>
-                </div>
+                <ul class="list-unstyled small text-white-50 mb-0 d-grid gap-2">
+                  <li><i class="bi bi-check2-circle text-moka-caramel me-2"></i>Control de pedidos, barra y cocina en tiempo real</li>
+                  <li><i class="bi bi-check2-circle text-moka-caramel me-2"></i>Reservaciones en horario de 09:00 a 22:00 hrs</li>
+                  <li><i class="bi bi-check2-circle text-moka-caramel me-2"></i>Menú digital, promociones, caja e inventario</li>
+                  <li><i class="bi bi-check2-circle text-moka-caramel me-2"></i>Acceso seguro protegido por roles de usuario</li>
+                </ul>
               </div>
             </div>
 
@@ -236,8 +226,8 @@ const tipoAlerta = ref('error')
 const errores = reactive({})
 
 const formLogin = reactive({
-  correo: 'admin@mokacafe.com',
-  contrasena: 'Moka2026'
+  correo: '',
+  contrasena: ''
 })
 
 const formRegistro = reactive({
@@ -247,14 +237,6 @@ const formRegistro = reactive({
   contrasena: ''
 })
 
-const cuentasDemo = [
-  { rol: 'Administrador', correo: 'admin@mokacafe.com', icono: 'bi-shield-lock-fill' },
-  { rol: 'Mesero', correo: 'mesero@mokacafe.com', icono: 'bi-person-badge-fill' },
-  { rol: 'Cocina', correo: 'cocina@mokacafe.com', icono: 'bi-fire' },
-  { rol: 'Encargado de inventario', correo: 'inventario@mokacafe.com', icono: 'bi-box-seam-fill' },
-  { rol: 'Cliente', correo: 'cliente@mokacafe.com', icono: 'bi-cup-straw' }
-]
-
 function limpiarErrores() {
   mensajeAlerta.value = ''
   Object.keys(errores).forEach((k) => delete errores[k])
@@ -263,13 +245,6 @@ function limpiarErrores() {
 function cambiarModo(nuevoModo) {
   modo.value = nuevoModo
   limpiarErrores()
-}
-
-function seleccionarCuentaDemo(cuenta) {
-  modo.value = 'login'
-  limpiarErrores()
-  formLogin.correo = cuenta.correo
-  formLogin.contrasena = 'Moka2026'
 }
 
 async function enviarLogin() {
